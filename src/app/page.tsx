@@ -1,65 +1,160 @@
-import Image from "next/image";
+'use client';
+
+import dynamic from 'next/dynamic';
+import { HandTracker } from '@/components/HandTracker';
+import { CameraPreview } from '@/components/CameraPreview';
+import { useGestureStore } from '@/store/gestureStore';
+import { useEffect, useState } from 'react';
+
+const Scene = dynamic(() => import('@/components/Scene').then((mod) => mod.Scene), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 flex items-center justify-center bg-[#050510]">
+      <div className="text-center">
+        <div className="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="text-cyan-400 text-xl font-light">Loading...</div>
+      </div>
+    </div>
+  ),
+});
 
 export default function Home() {
+  const [showHelp, setShowHelp] = useState(true);
+  const trackingStatus = useGestureStore((state) => state.trackingStatus);
+  const gestureState = useGestureStore((state) => state.gestureState);
+
+  // Hide help after 8 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => setShowHelp(false), 8000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Toggle help with H key
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'h' || e.key === 'H') setShowHelp((p) => !p);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="relative w-screen h-screen overflow-hidden bg-[#050510]">
+      {/* 3D Scene */}
+      <Scene />
+
+      {/* Hand Tracker (invisible, just processes data) */}
+      <HandTracker />
+
+      {/* Camera Preview - Bottom Left */}
+      <CameraPreview />
+
+      {/* Status - Top Left */}
+      <div className="absolute top-4 left-4">
+        <div className="flex items-center gap-2 bg-black/40 backdrop-blur rounded-full px-4 py-2">
+          <div
+            className={`w-2 h-2 rounded-full ${
+              trackingStatus === 'tracking'
+                ? 'bg-green-400'
+                : trackingStatus === 'no_hand'
+                ? 'bg-yellow-400 animate-pulse'
+                : 'bg-blue-400 animate-pulse'
+            }`}
+          />
+          <span className="text-white/70 text-sm">
+            {trackingStatus === 'tracking'
+              ? 'Tracking'
+              : trackingStatus === 'no_hand'
+              ? 'Show hand'
+              : 'Starting...'}
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </div>
+
+      {/* Control Mode Badge - Top Center */}
+      {gestureState.controlMode && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2">
+          <div className="bg-cyan-500/20 border border-cyan-400/50 rounded-full px-6 py-2 backdrop-blur">
+            <span className="text-cyan-300 font-medium tracking-wide">
+              CONTROL MODE
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Pinch Strength Bar */}
+      {gestureState.isPinching && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2">
+          <div className="bg-black/40 rounded-full p-1 backdrop-blur">
+            <div
+              className="h-2 bg-gradient-to-r from-cyan-400 to-pink-500 rounded-full transition-all"
+              style={{ width: `${gestureState.pinchStrength * 200}px` }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
         </div>
-      </main>
+      )}
+
+      {/* Help Overlay */}
+      {showHelp && (
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+          <div className="bg-black/60 backdrop-blur-lg rounded-3xl p-8 border border-white/10 max-w-md">
+            <h2 className="text-white text-2xl font-bold text-center mb-6">
+              Hand Gesture Control
+            </h2>
+
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-cyan-500/20 rounded-2xl flex items-center justify-center text-3xl">
+                  ✋
+                </div>
+                <div>
+                  <div className="text-white font-semibold">Open Palm</div>
+                  <div className="text-white/50 text-sm">Start controlling the orb</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-pink-500/20 rounded-2xl flex items-center justify-center text-3xl">
+                  👊
+                </div>
+                <div>
+                  <div className="text-white font-semibold">Make Fist</div>
+                  <div className="text-white/50 text-sm">Stop controlling</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-purple-500/20 rounded-2xl flex items-center justify-center text-3xl">
+                  🤏
+                </div>
+                <div>
+                  <div className="text-white font-semibold">Pinch</div>
+                  <div className="text-white/50 text-sm">Change size & intensity</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-green-500/20 rounded-2xl flex items-center justify-center text-3xl">
+                  👋
+                </div>
+                <div>
+                  <div className="text-white font-semibold">Move Hand</div>
+                  <div className="text-white/50 text-sm">Move the orb around</div>
+                </div>
+              </div>
+            </div>
+
+            <p className="text-white/30 text-center text-sm mt-6">
+              Press H to toggle this help
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Keyboard hint */}
+      <div className="absolute bottom-4 right-4 text-white/20 text-xs">
+        Press H for help
+      </div>
     </div>
   );
 }
