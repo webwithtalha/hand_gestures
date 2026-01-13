@@ -89,19 +89,15 @@ export function HandTrail() {
   });
 
   return (
-    <line ref={lineRef}>
+    <line ref={lineRef as React.RefObject<never>}>
       <bufferGeometry>
         <bufferAttribute
           attach="attributes-position"
-          count={TRAIL_LENGTH}
-          array={positions}
-          itemSize={3}
+          args={[positions, 3]}
         />
         <bufferAttribute
           attach="attributes-color"
-          count={TRAIL_LENGTH}
-          array={colors}
-          itemSize={3}
+          args={[colors, 3]}
         />
       </bufferGeometry>
       <lineBasicMaterial
