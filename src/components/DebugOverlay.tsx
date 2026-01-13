@@ -138,7 +138,7 @@ export function DebugOverlay() {
   }, [landmarks, videoElement]);
 
   return (
-    <div className="absolute top-4 right-4 flex flex-col gap-2">
+    <div className="absolute top-2 right-2 sm:top-4 sm:right-4 flex flex-col gap-2 hidden md:flex">
       {/* Landmark visualization canvas */}
       <div className="bg-black/80 backdrop-blur-sm rounded-lg overflow-hidden">
         <canvas

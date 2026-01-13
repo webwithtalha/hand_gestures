@@ -1,13 +1,30 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGestureStore } from '@/store/gestureStore';
+
+// Responsive canvas dimensions
+const getCanvasSize = () => {
+  if (typeof window === 'undefined') return { width: 240, height: 180 };
+  const width = window.innerWidth;
+  if (width < 480) return { width: 120, height: 90 }; // Very small mobile
+  if (width < 640) return { width: 140, height: 105 }; // Small mobile
+  return { width: 240, height: 180 }; // Desktop/tablet
+};
 
 export function CameraPreview() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoElement = useGestureStore((state) => state.videoElement);
   const landmarks = useGestureStore((state) => state.landmarks);
   const gestureState = useGestureStore((state) => state.gestureState);
+  const [canvasSize, setCanvasSize] = useState(getCanvasSize);
+
+  // Update canvas size on window resize
+  useEffect(() => {
+    const handleResize = () => setCanvasSize(getCanvasSize());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -75,22 +92,22 @@ export function CameraPreview() {
     draw();
 
     return () => cancelAnimationFrame(animationId);
-  }, [videoElement, landmarks, gestureState.controlMode]);
+  }, [videoElement, landmarks, gestureState.controlMode, canvasSize]);
 
   return (
-    <div className="absolute bottom-4 left-4 rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl">
+    <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 rounded-xl sm:rounded-2xl overflow-hidden border border-white/20 sm:border-2 shadow-2xl">
       <canvas
         ref={canvasRef}
-        width={240}
-        height={180}
+        width={canvasSize.width}
+        height={canvasSize.height}
         className="block bg-black/50"
       />
-      <div className="absolute bottom-2 left-2 right-2 flex justify-between items-center">
-        <span className="text-white/60 text-xs bg-black/50 px-2 py-1 rounded">
+      <div className="absolute bottom-1 left-1 right-1 sm:bottom-2 sm:left-2 sm:right-2 flex justify-between items-center">
+        <span className="text-white/60 text-[10px] sm:text-xs bg-black/50 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
           {gestureState.gesture.replace('_', ' ')}
         </span>
         {gestureState.controlMode && (
-          <span className="text-cyan-400 text-xs bg-black/50 px-2 py-1 rounded animate-pulse">
+          <span className="text-cyan-400 text-[10px] sm:text-xs bg-black/50 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded animate-pulse">
             ACTIVE
           </span>
         )}

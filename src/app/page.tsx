@@ -38,8 +38,17 @@ export default function Home() {
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
+  // Toggle help with tap on mobile (only on main area, not on interactive elements)
+  const handleTap = (e: React.MouseEvent | React.TouchEvent) => {
+    const target = e.target as HTMLElement;
+    // Only toggle if tapping on the main container or 3D canvas area
+    if (target.tagName === 'CANVAS' || target.closest('.tap-toggle-help')) {
+      setShowHelp((p) => !p);
+    }
+  };
+
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#050510]">
+    <div className="relative w-screen h-screen overflow-hidden bg-[#050510]" onClick={handleTap}>
       {/* 3D Scene */}
       <Scene />
 
@@ -50,8 +59,8 @@ export default function Home() {
       <CameraPreview />
 
       {/* Status - Top Left */}
-      <div className="absolute top-4 left-4">
-        <div className="flex items-center gap-2 bg-black/40 backdrop-blur rounded-full px-4 py-2">
+      <div className="absolute top-2 left-2 sm:top-4 sm:left-4">
+        <div className="flex items-center gap-1.5 sm:gap-2 bg-black/40 backdrop-blur rounded-full px-2.5 py-1.5 sm:px-4 sm:py-2">
           <div
             className={`w-2 h-2 rounded-full ${
               trackingStatus === 'tracking'
@@ -61,7 +70,7 @@ export default function Home() {
                 : 'bg-blue-400 animate-pulse'
             }`}
           />
-          <span className="text-white/70 text-sm">
+          <span className="text-white/70 text-xs sm:text-sm">
             {trackingStatus === 'tracking'
               ? 'Tracking'
               : trackingStatus === 'no_hand'
@@ -73,9 +82,9 @@ export default function Home() {
 
       {/* Control Mode Badge - Top Center */}
       {gestureState.controlMode && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2">
-          <div className="bg-cyan-500/20 border border-cyan-400/50 rounded-full px-6 py-2 backdrop-blur">
-            <span className="text-cyan-300 font-medium tracking-wide">
+        <div className="absolute top-2 sm:top-4 left-1/2 -translate-x-1/2">
+          <div className="bg-cyan-500/20 border border-cyan-400/50 rounded-full px-3 py-1 sm:px-6 sm:py-2 backdrop-blur">
+            <span className="text-cyan-300 font-medium tracking-wide text-xs sm:text-base">
               CONTROL MODE
             </span>
           </div>
@@ -84,11 +93,11 @@ export default function Home() {
 
       {/* Pinch Strength Bar */}
       {gestureState.isPinching && (
-        <div className="absolute top-16 left-1/2 -translate-x-1/2">
+        <div className="absolute top-10 sm:top-16 left-1/2 -translate-x-1/2">
           <div className="bg-black/40 rounded-full p-1 backdrop-blur">
             <div
-              className="h-2 bg-gradient-to-r from-cyan-400 to-pink-500 rounded-full transition-all"
-              style={{ width: `${gestureState.pinchStrength * 200}px` }}
+              className="h-1.5 sm:h-2 bg-gradient-to-r from-cyan-400 to-pink-500 rounded-full transition-all"
+              style={{ width: `${gestureState.pinchStrength * 120}px` }}
             />
           </div>
         </div>
@@ -96,64 +105,66 @@ export default function Home() {
 
       {/* Help Overlay */}
       {showHelp && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <div className="bg-black/60 backdrop-blur-lg rounded-3xl p-8 border border-white/10 max-w-md">
-            <h2 className="text-white text-2xl font-bold text-center mb-6">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[90%] sm:w-auto">
+          <div className="bg-black/60 backdrop-blur-lg rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-white/10 max-w-md">
+            <h2 className="text-white text-lg sm:text-2xl font-bold text-center mb-4 sm:mb-6">
               Hand Gesture Control
             </h2>
 
-            <div className="space-y-4">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-cyan-500/20 rounded-2xl flex items-center justify-center text-3xl">
+            <div className="space-y-3 sm:space-y-4">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-10 h-10 sm:w-14 sm:h-14 bg-cyan-500/20 rounded-xl sm:rounded-2xl flex items-center justify-center text-xl sm:text-3xl shrink-0">
                   ✋
                 </div>
                 <div>
-                  <div className="text-white font-semibold">Open Palm</div>
-                  <div className="text-white/50 text-sm">Start controlling the orb</div>
+                  <div className="text-white font-semibold text-sm sm:text-base">Open Palm</div>
+                  <div className="text-white/50 text-xs sm:text-sm">Start controlling the orb</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-pink-500/20 rounded-2xl flex items-center justify-center text-3xl">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-10 h-10 sm:w-14 sm:h-14 bg-pink-500/20 rounded-xl sm:rounded-2xl flex items-center justify-center text-xl sm:text-3xl shrink-0">
                   👊
                 </div>
                 <div>
-                  <div className="text-white font-semibold">Make Fist</div>
-                  <div className="text-white/50 text-sm">Stop controlling</div>
+                  <div className="text-white font-semibold text-sm sm:text-base">Make Fist</div>
+                  <div className="text-white/50 text-xs sm:text-sm">Stop controlling</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-purple-500/20 rounded-2xl flex items-center justify-center text-3xl">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-10 h-10 sm:w-14 sm:h-14 bg-purple-500/20 rounded-xl sm:rounded-2xl flex items-center justify-center text-xl sm:text-3xl shrink-0">
                   🤏
                 </div>
                 <div>
-                  <div className="text-white font-semibold">Pinch</div>
-                  <div className="text-white/50 text-sm">Change size & intensity</div>
+                  <div className="text-white font-semibold text-sm sm:text-base">Pinch</div>
+                  <div className="text-white/50 text-xs sm:text-sm">Change size & intensity</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-green-500/20 rounded-2xl flex items-center justify-center text-3xl">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-10 h-10 sm:w-14 sm:h-14 bg-green-500/20 rounded-xl sm:rounded-2xl flex items-center justify-center text-xl sm:text-3xl shrink-0">
                   👋
                 </div>
                 <div>
-                  <div className="text-white font-semibold">Move Hand</div>
-                  <div className="text-white/50 text-sm">Move the orb around</div>
+                  <div className="text-white font-semibold text-sm sm:text-base">Move Hand</div>
+                  <div className="text-white/50 text-xs sm:text-sm">Move the orb around</div>
                 </div>
               </div>
             </div>
 
-            <p className="text-white/30 text-center text-sm mt-6">
-              Press H to toggle this help
+            <p className="text-white/30 text-center text-xs sm:text-sm mt-4 sm:mt-6">
+              <span className="hidden sm:inline">Press H to toggle this help</span>
+              <span className="sm:hidden">Tap anywhere to dismiss</span>
             </p>
           </div>
         </div>
       )}
 
       {/* Keyboard hint */}
-      <div className="absolute bottom-4 right-4 text-white/20 text-xs">
-        Press H for help
+      <div className="absolute bottom-2 right-2 sm:bottom-4 sm:right-4 text-white/20 text-[10px] sm:text-xs">
+        <span className="hidden sm:inline">Press H for help</span>
+        <span className="sm:hidden">Tap for help</span>
       </div>
     </div>
   );

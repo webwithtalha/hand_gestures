@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGestureStore } from '@/store/gestureStore';
 
@@ -15,14 +15,19 @@ export function FloatingOrbs() {
   );
 
   const gestureState = useGestureStore((state) => state.gestureState);
+  const { viewport } = useThree();
 
   useFrame((state) => {
     const time = state.clock.elapsedTime;
 
     // Convert hand position to 3D coordinates
-    // Hand position is 0-1, we map to -5 to 5
-    const targetX = (gestureState.handPosition.x - 0.5) * 10;
-    const targetY = -(gestureState.handPosition.y - 0.5) * 8;
+    // Use viewport dimensions for responsive positioning
+    // This ensures the orb stays within visible area on any screen size
+    const visibleWidth = viewport.width * 0.8; // Use 80% of visible width
+    const visibleHeight = viewport.height * 0.8; // Use 80% of visible height
+
+    const targetX = (gestureState.handPosition.x - 0.5) * visibleWidth;
+    const targetY = -(gestureState.handPosition.y - 0.5) * visibleHeight;
 
     if (mainOrbRef.current) {
       const orb = mainOrbRef.current;
